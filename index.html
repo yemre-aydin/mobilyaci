@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Taslak: müşteri onayına kadar arama motorlarına kapalı. Yayına
-         alırken bu iki satır ve robots.txt'deki Disallow kaldırılacak. -->
+
+    <!-- Taslak: müşteri onayına kadar arama motorlarına kapalı. Yayına alırken
+         bu iki satır ve robots.txt'deki Disallow kaldırılacak. -->
     <meta name="robots" content="noindex, nofollow" />
     <meta name="googlebot" content="noindex, nofollow" />
 
     <!-- Köşeli parantezli her değer yer tutucudur; müşteri bilgisi gelince
-         doldurulacak. canonical ve og:url gerçek domain belli olunca yazılır. -->
+         doldurulacak. canonical ve og:url gerçek alan adıyla yazılacak. -->
     <title>[Marka Adı] — Mobilya Koleksiyonu</title>
     <meta name="description" content="[Şehir] [ilçe] mobilya mağazası. Koltuk takımları, yemek odası, yatak odası ve özel üretim mobilya. Mağaza adresi ve iletişim bilgileri." />
     <meta name="theme-color" content="#f4f3f1" />
@@ -32,123 +33,59 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="public/apple-touch-icon.png" />
 
-    <!-- Analitik: ölçüm kimlikleri müşteriden gelince bu blok açılacak.
-         (GA4 Measurement ID / Meta Pixel ID — checklist Faz 6.) -->
+    <!-- Analitik: ölçüm kimlikleri müşteriden gelince bu blok açılacak
+         (GA4 / Meta Pixel — checklist Faz 6). -->
+
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="loading-screen" id="loadingScreen" role="status">
+    <div class="loading-screen" id="loadingScreen" role="status" aria-label="Koleksiyon yükleniyor">
       <div class="loading-inner">
         <div class="loading-brand">[MARKA ADI]</div>
-        <div class="loading-text" data-i18n="ui.loading">Arşiv yükleniyor</div>
+        <div class="loading-text">Koleksiyon yükleniyor</div>
         <div class="loading-bar"><span></span></div>
       </div>
     </div>
 
     <header class="site-header">
-      <!-- Telefonda görünen kompakt marka yazısı; geniş ekranda marka
-           halkanın ortasında duruyor. Logo (vektör) gelince buraya gelecek. -->
-      <div class="brand" id="brand">[MARKA]</div>
+      <div class="header-left">
+        <!-- Logonun (vektör) yerini tutuyor. -->
+        <div class="brand">[MARKA ADI]</div>
+        <nav class="nav">
+          <a href="#" class="is-active">Ürünler</a>
+          <a href="#">Hakkımızda</a>
+          <a href="#">İletişim</a>
+        </nav>
+      </div>
+      <div class="lang"><span>TR</span></div>
+      <button class="menu-toggle" type="button" aria-label="Menü"><span></span><span></span></button>
     </header>
 
-    <!-- The only furniture in the top right: the menu button and the language
-         choice, inside one hairline frame. -->
-    <div class="topright">
-      <button class="menu-toggle" type="button" id="menuToggle"
-              aria-label="Menü" aria-expanded="false" aria-controls="menuPanel">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="lang">
-        <button type="button" class="lang-btn is-active" data-lang="tr">TR</button>
-        <span class="sep">/</span>
-        <button type="button" class="lang-btn" data-lang="en">EN</button>
-      </div>
-    </div>
-
-    <div class="menu-scrim" id="menuScrim"></div>
-
-    <nav class="menu-panel" id="menuPanel" aria-label="Ana menü">
-      <button class="menu-close" type="button" id="menuClose" aria-label="Menüyü kapat">
-        <span></span><span></span>
-      </button>
-      <ul class="menu-list">
-        <li><a href="#" data-i18n-pair="nav.projects"><span class="mi-a"></span><span class="mi-b"></span></a></li>
-        <li><a href="#" data-i18n-pair="nav.about"><span class="mi-a"></span><span class="mi-b"></span></a></li>
-        <li><a href="#" data-i18n-pair="nav.services"><span class="mi-a"></span><span class="mi-b"></span></a></li>
-        <li><a href="#" data-i18n-pair="nav.showroom"><span class="mi-a"></span><span class="mi-b"></span></a></li>
-        <li><a href="#" data-i18n-pair="nav.contact"><span class="mi-a"></span><span class="mi-b"></span></a></li>
-      </ul>
-      <div class="menu-lang">
-        <button type="button" class="lang-btn is-active" data-lang="tr">TR</button>
-        <span class="sep">/</span>
-        <button type="button" class="lang-btn" data-lang="en">EN</button>
-      </div>
-      <!-- Yasal metin menünün altında, her sayfadan erişilebilir olsun diye. -->
-      <a class="menu-legal" href="kvkk.html">KVKK Aydınlatma Metni</a>
-    </nav>
-
-    <button class="corner corner--left" type="button">
-      <span data-i18n="ui.filter">Kategoriye göre filtrele</span> <i>+</i>
-    </button>
-    <button class="corner corner--right" type="button" id="viewToggle" aria-pressed="false">
-      <span id="viewToggleLabel">Izgara görünümü</span> <i>+</i>
-    </button>
-
-    <!-- Telefonda kategori şeridi; projects.json'dan doluyor, yana kayar. -->
-    <div class="cat-row" id="catRow" role="tablist" aria-label="Ürün kategorileri"></div>
-
-    <!-- Yalnızca bir kategori açıkken görünür. İkon yerine yazı: geri dönüş
-         yolu öğrenilmeden okunsun diye. -->
-    <button class="ring-back" type="button" id="ringBack" hidden>
-      <i class="arrow">←</i><span id="ringBackLabel">Tüm kategoriler</span>
-      <em id="ringBackWhere"></em>
-    </button>
+    <button class="corner corner--left" type="button">Kategoriler <i>+</i></button>
+    <a class="corner corner--right" href="kvkk.html">KVKK <i>+</i></a>
 
     <div class="scene">
-      <!-- The hairline sits inside the gallery so it shares the cards' 3D
-           space and weaves in front of some and behind others. -->
-      <div class="gallery" id="gallery">
-        <div class="ring-line" id="ringLine" aria-hidden="true"></div>
-      </div>
+      <div class="gallery" id="gallery"></div>
       <div class="center" id="center">
         <div class="center-default" id="centerDefault">
-          <p class="center-eyebrow" data-i18n="ui.selectedWorks">Seçili İşler</p>
-          <!-- Logonun yerini tutuyor: marka adı, şehir ve alt başlık ayrı
-               satırlar halinde, böylece vektör logo geldiğinde oran ve boşluk
-               hazır olsun. Üç satır da yer tutucudur. -->
-          <h1 class="center-title">
-            <span class="cm-name">[MARKA ADI]</span>
-            <span class="cm-city">[ŞEHİR]</span>
-            <span class="cm-tag">[MOBİLYA &amp; YAŞAM]</span>
-          </h1>
-          <p class="center-sub" data-i18n="ui.tagline">[Firma tanıtım cümlesi]</p>
+          <p class="center-eyebrow">Seçili Ürünler</p>
+          <h1 class="center-title">[MARKA ADI]<em> [Şehir].</em></h1>
+          <p class="center-sub">[Firma tanıtım cümlesi — kaç yıldır, ne üretiyor, farkı ne.]</p>
         </div>
         <div class="center-project" id="centerProject">
-          <div class="preview-img" id="previewImg"><img alt="" /></div>
-          <p class="preview-cat" id="previewCat"></p>
-          <h2 class="preview-title" id="previewTitle"></h2>
+          <div class="preview-img" id="previewImg"><img src="public/ph-koltuk.webp" alt="" /></div>
+          <p class="preview-cat" id="previewCat">Koltuk Takımları</p>
+          <h2 class="preview-title" id="previewTitle">[Köşe Koltuk]</h2>
         </div>
       </div>
       <div class="labels" id="labels"></div>
     </div>
 
     <div class="mobile-preview" id="mobilePreview">
-      <p class="mp-cat" id="mpCat"></p>
-      <h1 class="mp-title" id="mpTitle"></h1>
-      <div class="mp-img" id="mpImg"><img alt="" /></div>
-      <a class="mp-view" id="mpView" href="#"><span data-i18n="ui.viewProject">Ürünü incele</span> <i>+</i></a>
+      <p class="mp-cat" id="mpCat">Koltuk Takımları</p>
+      <h1 class="mp-title" id="mpTitle">[Köşe Koltuk]</h1>
+      <div class="mp-img" id="mpImg"><img src="public/ph-koltuk.webp" alt="" /></div>
     </div>
-
-    <!-- Halkanın düz alternatifi: bütün ürünler, kategoriye göre gruplanmış,
-         normal sayfa akışında. Hareket azaltma (prefers-reduced-motion) isteyen
-         ziyaretçi siteye doğrudan bu görünümle giriyor. -->
-    <main class="grid-view" id="gridView" hidden>
-      <div class="grid-brand">
-        <span class="cm-name">[MARKA ADI]</span>
-        <span class="cm-city">[ŞEHİR]</span>
-      </div>
-      <div class="grid-inner" id="gridInner"></div>
-    </main>
 
     <div class="mobile-ring-hitbox" id="ringHitbox"></div>
     <div class="custom-cursor" id="cursor"></div>
@@ -161,13 +98,12 @@
         .noscript-note{ max-width:34em; margin:22vh auto 0; padding:0 1.5em; text-align:center;
           font-size:15px; line-height:1.6; color:#2a2a28; }
         .noscript-note h2{ font-size:20px; font-weight:500; margin:0 0 .6em; }
-        .noscript-note a{ border-bottom:1px solid rgba(0,0,0,.3); }
       </style>
       <div class="noscript-note">
         <h2>[MARKA ADI]</h2>
         <p>
-          Bu sayfanın koleksiyon görünümü JavaScript ile çalışıyor. Tarayıcınızda
-          JavaScript kapalı görünüyor; açtığınızda koleksiyonu görebilirsiniz.
+          Koleksiyon görünümü JavaScript ile çalışıyor. Tarayıcınızda JavaScript
+          kapalı görünüyor; açtığınızda koleksiyonu görebilirsiniz.
         </p>
         <p>[Adres · telefon · çalışma saatleri buraya gelecek.]</p>
       </div>
