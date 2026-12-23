@@ -138,7 +138,7 @@ async function loadContent() {
   const projs = (data.projects || []).filter((p) => p && p.title && ((p.images && p.images.length) || p.image));
   CATEGORIES = cats.length ? cats : DEFAULT_CONTENT.categories;
   PROJECTS = projs.length ? projs : DEFAULT_CONTENT.projects;
-  // The ring opens on the first category listed, which is Villa.
+  // Halka, listedeki ilk kategoriyle açılıyor.
   activeCategory = CATEGORIES.length ? CATEGORIES[0].id : null;
 }
 
@@ -317,7 +317,9 @@ function renderCatRow() {
   if (!catRow) return;
   catRow.textContent = "";
   for (const cat of CATEGORIES) {
-    const on = cat.id === activeCategory;
+    // Telefonda şerit halkanın odağını, masaüstünde ise açık olan kategoriyi
+    // gösteriyor; ikisi farklı kavram.
+    const on = cat.id === (isMobile ? activeCategory : openCategory);
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = on ? "cat-btn is-active" : "cat-btn";
@@ -325,6 +327,7 @@ function renderCatRow() {
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", String(on));
     btn.addEventListener("click", () => {
+      if (!isMobile) { setShowLevel("projects", cat.id); return; }
       if (cat.id === activeCategory) return;
       applyCategory(cat.id);
       btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
@@ -394,7 +397,13 @@ function updateMobilePreview(card) {
   mpCat.textContent = categoryLabel(card.project.category); mpTitle.textContent = titleOf(card.project); mpImg.src = card.full;
   // The existing "view project" link is the way into a project on a phone: the
   // ring itself sits under the drag layer, so a tap there would fight the drag.
-  if (mpView) mpView.href = pageOf(card.project) || "#";
+  if (mpView) {
+    // Detay sayfası henüz üretilmediği sürece bu bağlantı hiçbir yere
+    // gitmiyordu (href="#" sayfayı başa atıyor); o hâlde gösterilmesin.
+    const page = pageOf(card.project);
+    mpView.hidden = !page;
+    if (page) mpView.href = page;
+  }
   gsap.fromTo(mpImg, { opacity: 0.3 }, { opacity: 1, duration: MOBILE_TRANSITION, overwrite: true });
 }
 
@@ -522,8 +531,13 @@ function buildShowcase() {
   const frag = document.createDocumentFragment();
 
   for (const entry of showEntries()) {
+    // Kartlar fareyle çalışıyordu ama klavyeyle erişilemiyordu: sekme ile
+    // dolaşan ya da ekran okuyucu kullanan ziyaretçi kategorilere hiç
+    // ulaşamıyordu. Her kart artık bir düğme gibi davranıyor.
     const el = document.createElement("div");
     el.className = "show-item";
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
     el.style.width = `${SHOW_CARD_W}px`;
     el.style.height = `${SHOW_CARD_H}px`;
 
@@ -559,6 +573,15 @@ function buildShowcase() {
 
     el.append(cardEl, label);
     frag.appendChild(el);
+
+    el.setAttribute("aria-label", LANG === "en" ? entry.en : entry.tr);
+    el.addEventListener("focus", () => { showHovered = el._show; placeShowcase(); setShowPreview(el._show); });
+    el.addEventListener("blur", () => { if (showHovered === el._show) { showHovered = null; placeShowcase(); center.classList.remove("show-project"); } });
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      openShowEntry(el._show.entry);
+    });
 
     const card = { el, cardEl, label, entry };
     el._show = card;
@@ -618,10 +641,19 @@ function setShowLevel(next, categoryId) {
   ringRot = 0;
   buildShowcase();
   updateBackControl();
+  renderCatRow();
   const hash = next === "projects" ? `#${categoryId}` : "";
   if (window.location.hash !== hash) {
     history.pushState({ level: next, category: categoryId || null }, "", hash || window.location.pathname);
   }
+}
+
+// Bir kartın açılması: kategori kartı o kategoriye iner, ürün kartı varsa
+// detay sayfasına gider. Fare de klavye de buradan geçiyor.
+function openShowEntry(entry) {
+  if (!entry) return;
+  if (entry.href) window.location.href = entry.href;
+  else if (entry.category) setShowLevel("projects", entry.category);
 }
 
 function initShowcase() {
@@ -650,9 +682,7 @@ function initShowcase() {
     const under = document.elementFromPoint(e.clientX, e.clientY);
     const hit = under && under.closest(".show-item");
     if (!hit || !hit._show) return;
-    const { entry } = hit._show;
-    if (entry.href) window.location.href = entry.href;
-    else if (entry.category) setShowLevel("projects", entry.category);
+    openShowEntry(hit._show.entry);
   });
 
   if (ringBack) ringBack.addEventListener("click", () => setShowLevel("categories"));
@@ -673,6 +703,7 @@ function initShowcase() {
 // The centre block doubles as the preview while a card is hovered.
 function setShowPreview(card) {
   previewImg.src = card.entry.image;
+  previewImg.alt = LANG === "en" ? card.entry.en : card.entry.tr;
   previewCat.textContent = level === "projects" ? upper(categoryLabel(openCategory)) : "";
   previewTitle.textContent = LANG === "en" ? card.entry.en : card.entry.tr;
   center.classList.add("show-project");
@@ -680,6 +711,7 @@ function setShowPreview(card) {
 }
 
 function initParallax() {
+  if (reducedMotion) return;   // hareket azaltma istendiğinde eğilme yok
   window.addEventListener("mousemove", (e) => {
     const px = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
     const py = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
@@ -710,6 +742,7 @@ function initCursor() {
 const redrawRing = () => (isMobile ? updateRing() : placeShowcase());
 
 function initScroll() {
+  if (reducedMotion) return;   // kaydırdıkça dönen halka istenmiyor
   scrollRotation = ScrollTrigger.create({ trigger: "body", start: "top top", end: "bottom bottom", scrub: 1.4,
     onUpdate: (self) => { ringRot = self.progress * 360 * TURNS; redrawRing(); } });
 }
@@ -742,15 +775,18 @@ function buildGrid() {
     for (const project of mine) {
       const figure = document.createElement("figure");
       figure.className = "grid-item";
-      const link = document.createElement("a");
-      link.className = "grid-link";
-      link.href = pageOf(project);
+      // Detay sayfası olmayan ürün bağlantı olmamalı: href="" sayfanın kendisine
+      // çözülüyor ve karta tıklayan ziyaretçi siteyi baştan yüklüyordu.
+      const page = pageOf(project);
+      const link = document.createElement(page ? "a" : "div");
+      link.className = page ? "grid-link" : "grid-link is-static";
+      if (page) link.href = page;
       const well = document.createElement("div");
       well.className = "well";
       const img = document.createElement("img");
       img.loading = "lazy";
       img.decoding = "async";
-      img.alt = "";
+      img.alt = titleOf(project);
       img.src = fullOf(project);
       img.addEventListener("error", () => {
         const small = thumbOf(project);
@@ -1027,6 +1063,29 @@ async function init() {
     initParallax();
     initScroll();
     initCursor();
+  }
+
+  // Hareket azaltma isteyen ziyaretçi dönen halkayla değil, düz listeyle
+  // karşılaşsın. index.html ve README bunu zaten söylüyordu ama kod yapmıyordu.
+  if (reducedMotion) {
+    setView("grid");
+  }
+
+  // Sol alttaki "Kategoriye göre filtrele" düğmesi masaüstünde hiçbir şey
+  // yapmıyordu. Artık kategori şeridini açıp kapatıyor.
+  const filterToggle = document.querySelector(".corner--left");
+  if (filterToggle) {
+    if (isMobile) {
+      filterToggle.hidden = true;   // telefonda şerit zaten ekranda
+    } else {
+      filterToggle.setAttribute("aria-expanded", "false");
+      filterToggle.setAttribute("aria-controls", "catRow");
+      filterToggle.addEventListener("click", () => {
+        const open = document.body.classList.toggle("show-cats");
+        filterToggle.setAttribute("aria-expanded", String(open));
+        if (open) renderCatRow();
+      });
+    }
   }
 
   booted = true;
