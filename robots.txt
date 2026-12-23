@@ -1,0 +1,8 @@
+# Taslak aşaması: site müşteri onayına kadar arama motorlarına kapalı.
+# YAYINA ALIRKEN: aşağıdaki Disallow satırı silinecek, Sitemap satırındaki
+# [alan-adi] gerçek alan adıyla değiştirilecek, index.html'deki noindex
+# meta etiketleri de kaldırılacak.
+User-agent: *
+Disallow: /
+
+# Sitemap: https://[alan-adi]/sitemap.xml

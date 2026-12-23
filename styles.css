@@ -1,0 +1,311 @@
+/* Palet: şablondan devralındı, marka renkleri gelince burası değişecek. Site tek
+   one warm light look, so there is no dark variant; every colour is explicit. */
+:root{
+  --bg:#E9DFD0;          /* page ground */
+  --ink:#48382F;         /* body text */
+  --head:#171717;        /* headings */
+  --accent:#A47C52;      /* bronze: rules and the selected category */
+  --muted:#8C7A6B;       /* eyebrows, secondary text */
+  --line:rgba(164,124,82,0.45);
+  --frame:#DCCFBC;       /* image wells before a photo loads */
+  --panel:#48382F;       /* slide-in menu and project detail pages */
+  --panel-ink:#E9DFD0;
+  --panel-head:#FFFFFF;
+  --panel-line:rgba(233,223,208,0.22);
+  --font:"Helvetica Neue","Inter",-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  color-scheme:light;
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html,body{
+  width:100%; max-width:100vw; overflow-x:hidden;       /* dar ekranda yatay kayma emniyeti */
+  background:var(--bg); color:var(--ink); font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+  scrollbar-width:none; -ms-overflow-style:none;        /* hide scrollbar, keep scroll */
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar{ display:none; width:0; height:0; }
+body{ height:350vh; }                                   /* desktop scroll height drives rotation */
+a{ color:inherit; text-decoration:none; }
+
+.site-header{ position:fixed; inset:0 0 auto 0; z-index:50; display:flex; align-items:center;
+  padding:1.9em 2.4em; font-size:13px; letter-spacing:0.02em; }
+/* Placeholder wordmark, phones only — on wider screens the wordmark sits in the
+   middle of the ring. The dashed rule marks where the real logo will go. */
+.brand{ display:none; font-weight:500; font-size:15px; letter-spacing:0.14em; color:var(--head);
+  border:1px dashed var(--line); padding:0.62em 0.95em; white-space:nowrap; }
+
+/* The only furniture in the top right: menu button and language, one frame. */
+.topright{ position:fixed; top:1.5em; right:1.8em; z-index:60;
+  display:flex; align-items:center; gap:1.15em;
+  padding:0.7em 1.1em; border:1px solid var(--line); border-radius:7px; }
+.lang{ display:flex; align-items:center; gap:0.5em; font-weight:500; }
+.lang-btn{ background:none; border:none; padding:0; cursor:pointer; color:var(--ink);
+  font-family:var(--font); font-size:13px; font-weight:500; letter-spacing:0.02em;
+  opacity:0.45; transition:opacity .3s ease; }
+.lang-btn.is-active{ opacity:1; color:var(--head); }
+.menu-toggle{ display:flex; flex-direction:column; justify-content:center; gap:4px; width:26px; height:18px;
+  padding:0; background:none; border:none; cursor:pointer; }
+.menu-toggle span{ display:block; width:100%; height:2px; background:var(--head); border-radius:1px; }
+.lang .sep{ opacity:0.4; }
+
+/* ── Slide-in menu ──────────────────────────────────────────────────────────
+   Dark panel, cream text: the same inversion agreed for project detail pages,
+   so no colour outside the palette. Both languages show at once, the chosen one
+   leading. */
+.menu-scrim{ position:fixed; inset:0; z-index:150; background:rgba(23,23,23,0.38);
+  opacity:0; pointer-events:none; transition:opacity .45s ease; }
+.menu-scrim.is-open{ opacity:1; pointer-events:auto; }
+
+.menu-panel{ position:fixed; top:0; right:0; bottom:0; width:min(390px, 86vw); z-index:200;
+  background:var(--panel); color:var(--panel-ink);
+  display:flex; flex-direction:column; justify-content:center;
+  padding:3.4em max(2.4em, env(safe-area-inset-right, 0px)) 2.4em 2.4em;
+  transform:translateX(100%); visibility:hidden;
+  transition:transform .55s cubic-bezier(.4,0,.1,1), visibility .55s; }
+.menu-panel.is-open{ transform:none; visibility:visible; }
+
+.menu-close{ position:absolute; top:1.9em; right:1.9em; width:22px; height:22px;
+  padding:0; background:none; border:none; cursor:pointer; }
+.menu-close span{ position:absolute; top:50%; left:0; width:100%; height:1.5px;
+  background:var(--panel-ink); border-radius:1px; }
+.menu-close span:first-child{ transform:rotate(45deg); }
+.menu-close span:last-child{ transform:rotate(-45deg); }
+
+.menu-list{ list-style:none; margin:0; padding:0; }
+.menu-list li + li{ border-top:1px solid var(--panel-line); }
+.menu-list a{ display:block; padding:1.15em 0; border-bottom:none; }
+.menu-list .mi-a{ display:block; font-size:19px; font-weight:500; letter-spacing:0.07em;
+  text-transform:uppercase; color:var(--panel-head); transition:opacity .3s ease; }
+.menu-list .mi-b{ display:block; margin-top:0.25em; font-size:12px; letter-spacing:0.14em;
+  text-transform:uppercase; opacity:0.55; }
+.menu-list a:hover .mi-a{ opacity:0.68; }
+
+.menu-lang{ display:flex; align-items:center; justify-content:center; gap:0.5em;
+  margin-top:2.6em; padding-top:1.6em; border-top:1px solid var(--panel-line); }
+.menu-lang .lang-btn{ color:var(--panel-ink); }
+.menu-lang .lang-btn.is-active{ color:var(--panel-head); }
+.menu-lang .sep{ opacity:0.4; }
+/* Yasal metin bağlantısı: menünün en altında, sessiz ama erişilebilir. */
+.menu-legal{ display:block; margin-top:1.4em; text-align:center; font-size:12px;
+  letter-spacing:0.05em; color:var(--panel-ink); opacity:0.75;
+  border-bottom:1px solid var(--panel-line); padding-bottom:0.2em; width:fit-content;
+  margin-left:auto; margin-right:auto; }
+.menu-legal:hover{ opacity:1; }
+
+@media (prefers-reduced-motion: reduce){
+  .menu-panel, .menu-scrim{ transition-duration:.01ms; }
+}
+
+.corner{ position:fixed; bottom:2.2em; z-index:50; background:none; border:none; cursor:pointer;
+  font-family:var(--font); font-size:13px; font-weight:500; letter-spacing:0.02em; color:var(--ink);
+  padding-bottom:4px; border-bottom:1px solid var(--accent); transition:opacity .3s ease; }
+.corner:hover{ opacity:0.55; }
+.corner i{ font-style:normal; margin-left:0.4em; }
+.corner--left{ left:2.4em; }
+.corner--right{ right:2.4em; }
+
+.scene{ position:fixed; inset:0; overflow:hidden; perspective:1600px; perspective-origin:50% 50%; }
+.gallery{ position:absolute; top:50%; left:50%; width:0; height:0; transform-style:preserve-3d; will-change:transform; }
+
+/* CARD = stable hitbox. IMPORTANT: NO backface-visibility:hidden (it would hide half the ring -> "C"/spiral). */
+.item{ position:absolute; top:0; left:0; width:78px; height:60px; transform-style:preserve-3d; }
+.item-card{ position:absolute; inset:0; transform-style:preserve-3d; pointer-events:none;
+  border:1px solid rgba(233,223,208,0.7); transition:box-shadow .4s ease; }
+.item-card img{ width:100%; height:100%; object-fit:cover; display:block; filter:saturate(0.92) brightness(0.99); }
+.item-card.is-active{ box-shadow:0 6px 16px -10px rgba(0,0,0,0.35); }
+
+/* ── Showcase ring (desktop) ────────────────────────────────────────────────
+   Ten large cards standing on a shallow ellipse, each facing outward and gently
+   curved. The curve is real: a card is a row of narrow segments placed around a
+   cylinder, each showing its own slice of the photograph. Segments overlap by a
+   pixel so no seam shows between them. */
+.ring-line{ position:absolute; top:50%; left:50%; border:1px solid var(--line);
+  border-radius:50%; pointer-events:none; transform:translate(-50%,-50%); }
+
+.show-item{ position:absolute; top:0; left:0; transform-style:preserve-3d; cursor:pointer; }
+.show-card{ position:absolute; inset:0; transform-style:preserve-3d; }
+.show-face{ position:absolute; inset:0; transform-style:preserve-3d; }
+.show-seg{ position:absolute; top:0; left:0; height:100%;
+  background-repeat:no-repeat; background-color:var(--frame);
+  backface-visibility:visible; }
+
+.show-reflect{ position:absolute; left:0; width:100%; height:100%; top:100%;
+  transform:scaleY(-1); transform-origin:top center; opacity:0.16;
+  background-repeat:no-repeat; background-size:100% 100%;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0.85), transparent 62%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,0.85), transparent 62%);
+  pointer-events:none; }
+
+/* Names lie on the ring's own plane, just outside each card, so they follow
+   the ellipse the way they do in the drawing. */
+.show-label{ position:absolute; left:50%; top:0; width:22em;
+  margin-left:-11em; text-align:center; pointer-events:none;
+  font-size:13px; font-weight:500; letter-spacing:0.17em; text-transform:uppercase;
+  color:var(--head); }
+
+.ring-back{ position:fixed; top:1.5em; left:1.8em; z-index:60;
+  display:inline-flex; align-items:baseline; gap:0.6em;
+  padding:0.7em 1.1em; border:1px solid var(--line); border-radius:7px;
+  background:none; cursor:pointer; font-family:var(--font); color:var(--ink);
+  font-size:13px; font-weight:500; letter-spacing:0.02em; transition:opacity .3s ease; }
+.ring-back:hover{ opacity:0.65; }
+.ring-back .arrow{ font-style:normal; }
+.ring-back em{ font-style:normal; color:var(--muted); letter-spacing:0.12em;
+  text-transform:uppercase; font-size:11px; }
+.ring-back[hidden]{ display:none; }
+
+.center{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(520px,42vw);
+  text-align:center; pointer-events:none; z-index:5; }
+.center-eyebrow{ font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); margin-bottom:1.4em; }
+/* Halkanın ortasındaki yer tutucu marka yazısı: marka adı, altında şehir, en
+   way the lockup reads. It stands in until the real logo arrives as artwork. */
+.center-title{ line-height:1; }
+.cm-name{ display:block; font-size:clamp(36px,4.6vw,64px); font-weight:400;
+  letter-spacing:0.09em; line-height:1; color:var(--head); }
+/* The trailing letter-space would push the word off centre, so the same amount
+   is given back as an indent. */
+.cm-city{ display:block; margin-top:0.62em; font-size:clamp(11px,1.15vw,15px);
+  font-weight:400; letter-spacing:0.54em; text-indent:0.54em;
+  line-height:1; color:var(--head); }
+.cm-tag{ display:block; margin-top:1.5em; font-size:clamp(9px,0.72vw,11px);
+  font-weight:400; letter-spacing:0.34em; text-indent:0.34em;
+  line-height:1; color:var(--muted); }
+.center-sub{ margin-top:1.3em; font-size:14px; color:var(--muted); }
+.center-default,.center-project{ transition:opacity .55s ease; }
+.center-project{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; }
+.center.show-project .center-default{ opacity:0; }
+.center.show-project .center-project{ opacity:1; }
+.preview-img{ width:380px; height:210px; flex-shrink:0; overflow:hidden; background:var(--frame); }
+.preview-img img{ width:100%; height:100%; object-fit:cover; }
+.preview-cat{ margin-top:1.1em; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); }
+.preview-title{ margin-top:0.4em; font-size:clamp(20px,2vw,26px); font-weight:500; letter-spacing:-0.01em; color:var(--head); }
+
+.labels{ position:absolute; inset:0; pointer-events:none; }
+.label{ position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-size:14px; font-weight:500;
+  letter-spacing:0.01em; pointer-events:none; opacity:0.85; }
+.label .ul{ border-bottom:1px solid var(--accent); padding-bottom:2px; }
+.label.is-active{ opacity:1; color:var(--head); }
+.label.is-active .ul{ border-bottom-width:2px; }
+.label sup{ font-size:10px; color:var(--muted); margin-left:3px; }
+
+/* ── Grid view ──────────────────────────────────────────────────────────────
+   The ring lives in a fixed, full-screen scene and the page's scroll height is
+   what turns it. The grid is the opposite: ordinary flow, ordinary scrolling.
+   Switching sets .is-grid on the body, which releases the scroll height and
+   takes the ring and its mobile furniture off the page. */
+.grid-view{ position:relative; z-index:10; background:var(--bg);
+  padding-block:7.5em 6em;
+  padding-left:max(2.4em, env(safe-area-inset-left, 0px));
+  padding-right:max(2.4em, env(safe-area-inset-right, 0px)); }
+.grid-inner{ max-width:1400px; margin:0 auto; }
+
+/* The same wordmark that sits in the hollow of the ring, smaller, heading the
+   flat view so the grid is not an unbranded list. */
+.grid-brand{ max-width:1400px; margin:0 auto 3.4em; text-align:center; }
+.grid-brand .cm-name{ font-size:clamp(26px,3.2vw,40px); }
+.grid-brand .cm-city{ font-size:clamp(10px,0.95vw,12px); margin-top:0.55em; }
+
+.grid-cat + .grid-cat{ margin-top:3.6em; }
+.grid-cat-head{ display:flex; align-items:baseline; gap:0.7em;
+  padding-bottom:0.75em; margin-bottom:1.7em; border-bottom:1px solid var(--line); }
+.grid-cat-head h2{ font-size:clamp(17px,1.9vw,21px); font-weight:500;
+  letter-spacing:0.02em; color:var(--head); }
+.grid-cat-head span{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+
+.grid-items{ display:grid; gap:1.5em 1.4em;
+  grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); }
+.grid-item{ margin:0; min-width:0; }
+.grid-link{ display:block; }
+.grid-link .well{ transition:opacity .35s ease; }
+.grid-link:hover .well{ opacity:0.82; }
+.grid-link:focus-visible{ outline:2px solid var(--accent); outline-offset:4px; }
+.grid-item .well{ aspect-ratio:4/3; max-width:100%; overflow:hidden; background:var(--frame); }
+.grid-item img{ width:100%; height:100%; object-fit:cover; display:block;
+  filter:saturate(0.92) brightness(0.99); }
+.grid-item figcaption{ margin-top:0.75em; font-size:14px; line-height:1.35; color:var(--head); }
+.grid-item .cat{ margin-top:0.25em; font-size:11px; letter-spacing:0.12em;
+  text-transform:uppercase; color:var(--muted); }
+
+body.is-grid{ height:auto; }
+body.is-grid .scene,
+body.is-grid .mobile-preview,
+body.is-grid .cat-row,
+body.is-grid .mobile-ring-hitbox,
+body.is-grid .corner--left{ display:none !important; }
+
+.mobile-preview{ display:none; }
+.mobile-ring-hitbox{ display:none; }
+.cat-row{ display:none; }
+
+@media (max-width:768px){
+  .mobile-ring-hitbox{ display:block; position:fixed; left:0; right:0; bottom:0; top:50%;
+    z-index:20; touch-action:none; pointer-events:auto; }
+  body{ height:auto; }
+  .scene{ height:100svh; overflow:hidden; }
+  .center, .labels{ display:none; }
+  .custom-cursor{ display:none !important; }
+  .site-header{ padding:1.15em 1em; align-items:center; }
+  /* The ring's centre block is hidden on phones, so the wordmark comes back
+     into the header here. */
+  .brand{ display:block; }
+  .topright{ top:1em; right:1em; gap:0.9em; padding:0.58em 0.85em; border-radius:6px; }
+  .corner{ bottom:auto; top:5.6em; font-size:13px; }
+  .corner--left{ left:1em; }
+  .corner--right{ right:1em; }
+
+  /* Category strip. Scrolls sideways when the names outrun the screen; the
+     selected one carries the bronze rule. */
+  .cat-row{ display:flex; position:fixed; top:8.4em; left:0; right:0; z-index:40;
+    gap:1.3em; padding:0 1em; overflow-x:auto; overscroll-behavior-x:contain;
+    scrollbar-width:none; -ms-overflow-style:none; }
+  .cat-row::-webkit-scrollbar{ display:none; width:0; height:0; }
+  .cat-btn{ flex:0 0 auto; background:none; border:none; cursor:pointer; padding:0 0 7px;
+    font-family:var(--font); font-size:17px; font-weight:500; letter-spacing:0.01em;
+    color:var(--ink); opacity:0.7; white-space:nowrap;
+    border-bottom:2px solid transparent;
+    transition:opacity .25s ease, border-color .25s ease, color .25s ease; }
+  .cat-btn.is-active{ opacity:1; color:var(--head); border-bottom-color:var(--accent); }
+
+  .grid-view{ padding-block:6em 4em;
+    padding-left:max(1em, env(safe-area-inset-left, 0px));
+    padding-right:max(1em, env(safe-area-inset-right, 0px)); }
+  .grid-items{ gap:1.1em 0.9em; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); }
+  .grid-cat + .grid-cat{ margin-top:2.6em; }
+  /* In grid view the corners are the only control left, so put the toggle back
+     where a thumb can reach it. */
+  body.is-grid .corner--right{ top:auto; bottom:1.2em; right:1em; }
+
+  .mobile-preview{ display:block; position:fixed; top:11.4em; left:0; right:0; z-index:6; padding:0 1em; pointer-events:none; }
+  .mp-cat{ font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+  .mp-title{ font-size:23px; line-height:1.05; font-weight:500; letter-spacing:-0.01em; margin-bottom:14px; color:var(--head); }
+  .mp-img{ width:100%; aspect-ratio:16/10; overflow:hidden; background:var(--frame); }
+  .mp-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .mp-view{ display:inline-block; margin-top:11px; font-size:14px; font-weight:500;
+    border-bottom:1px solid var(--accent); padding-bottom:2px; pointer-events:auto; }
+  .mp-view i{ font-style:normal; margin-left:0.35em; }
+}
+
+.custom-cursor{ display:none; }
+@media (pointer:fine) and (hover:hover){
+  body{ cursor:none; }                                  /* dot replaces the OS cursor */
+  .custom-cursor{ display:block; position:fixed; top:0; left:0; width:13px; height:13px;
+    border-radius:999px; background:#000; pointer-events:none; z-index:99999; will-change:transform; transition:opacity .3s ease; }
+  .custom-cursor.is-hidden{ opacity:0; }
+}
+
+body:not(.page-ready) .scene{ opacity:0; }              /* hide ring until fully built+painted */
+
+.loading-screen{ position:fixed; inset:0; z-index:999999; background:var(--bg);
+  display:flex; align-items:center; justify-content:center; cursor:default; }
+.loading-screen.is-hidden{ pointer-events:none; }
+.loading-inner{ text-align:center; opacity:0; animation:load-in .8s ease forwards; }
+.loading-brand{ font-weight:500; font-size:16px; letter-spacing:0.14em; color:var(--head); }
+.loading-brand span{ font-size:10px; vertical-align:super; margin-left:2px; }
+.loading-text{ margin-top:1.1em; font-size:11px; letter-spacing:0.26em; text-transform:uppercase;
+  color:var(--muted); animation:load-pulse 1.8s ease-in-out infinite; }
+.loading-bar{ width:120px; height:1px; margin:1.6em auto 0; background:rgba(164,124,82,0.22); overflow:hidden; }
+.loading-bar span{ display:block; width:100%; height:100%; background:var(--accent); transform:scaleX(0);
+  transform-origin:left center; animation:load-bar 1.4s ease-in-out forwards; }
+@keyframes load-in{ to{ opacity:1; } }
+@keyframes load-pulse{ 0%,100%{ opacity:0.45; } 50%{ opacity:1; } }
+@keyframes load-bar{ to{ transform:scaleX(1); } }
+@media (max-width:768px){ .loading-screen{ height:100svh; } }

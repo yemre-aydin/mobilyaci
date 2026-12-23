@@ -1,0 +1,15 @@
+# İşletim sistemi ve editör artıkları
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Bağımlılık ve derleme çıktıları (bu site derlemesiz, yine de emniyet için)
+node_modules/
+dist/
+build/
+
+# Yerel çalıştırma günlükleri
+*.log
