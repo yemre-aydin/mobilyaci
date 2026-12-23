@@ -411,6 +411,16 @@ function mobileTick() {
 }
 function initMobile() {
   mobileCurrentRotation = mobileTargetRotation = ringRot;
+  // Açılışta kategori şeridinde seçili duran kategori ile halkanın odağındaki
+  // kart aynı olmalı. Halkayı o kategoriye döndür ve yumuşatmayı beklemeden
+  // oraya yerleştir; yoksa şerit "Koltuk Takımları" derken üstteki önizleme
+  // bambaşka bir kategoriyi gösteriyor.
+  if (activeCategory) {
+    turnRingTo(activeCategory);
+    mobileCurrentRotation = mobileTargetRotation;
+    ringRot = mobileCurrentRotation;
+    updateRing();
+  }
   let lastX = 0, lastY = 0;
   ringHitbox.addEventListener("pointerdown", (e) => {
     mobileDragging = true; mobileVelocity = 0; lastX = e.clientX; lastY = e.clientY;
